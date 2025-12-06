@@ -7,6 +7,8 @@ import {
   Body,
   Put,
   Delete,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create.profile.dto';
 import { UpdateProfileDto } from './dto/update.profile.dto';
@@ -44,7 +46,8 @@ export class ProfilesController {
 
   // DELETE /profiles/:id
   @Delete(':id')
-  delete(@Param('id') id: string) {
+  @HttpCode(HttpStatus.OK)
+  remove(@Param('id') id: string) {
     return { id, message: `user by ID:${id} deleted` };
   }
 }
