@@ -1,7 +1,7 @@
+import { ProfilesService } from './profiles.service';
 import {
   Controller,
   Get,
-  Query,
   Param,
   Post,
   Body,
@@ -9,45 +9,52 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  NotFoundException,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create.profile.dto';
 import { UpdateProfileDto } from './dto/update.profile.dto';
+import type { UUID } from 'crypto';
 
 @Controller('profiles')
 export class ProfilesController {
+  constructor(private profilesService: ProfilesService) {}
+
   // GET /profiles
   @Get()
-  findAll(@Query('location') location: string) {
-    return [{ location }];
+  findAll() {
+    return this.profilesService.findAll();
   }
   // GET /profiles/:id
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return { id };
+  findOne(@Param('id', ParseUUIDPipe) id: UUID) {
+    try {
+      return this.profilesService.findOne(id);
+    } catch (error) {
+      throw new NotFoundException(error);
+    }
   }
 
   // POST /profiles
   @Post()
   create(@Body() createProfileDto: CreateProfileDto) {
-    return {
-      name: createProfileDto.name,
-      description: createProfileDto.description,
-    };
+    return this.profilesService.createProfile(createProfileDto);
   }
 
   // PUT /profiles/:id
   @Put(':id')
-  update(@Param('id') id: string, @Body() updateProfileDto: UpdateProfileDto) {
-    return {
-      id,
-      ...updateProfileDto,
-    };
+  update(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() updateProfileDto: UpdateProfileDto,
+  ) {
+    return this.profilesService.update(id, updateProfileDto);
   }
 
   // DELETE /profiles/:id
   @Delete(':id')
-  @HttpCode(HttpStatus.OK)
-  remove(@Param('id') id: string) {
-    return { id, message: `user by ID:${id} deleted` };
+  @HttpCode(HttpStatus.NO_CONTENT)
+  //   @HttpCode(HttpStatus.OK)
+  remove(@Param('id', ParseUUIDPipe) id: UUID) {
+    return this.profilesService.remove(id);
   }
 }
