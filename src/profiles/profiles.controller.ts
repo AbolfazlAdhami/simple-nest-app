@@ -11,6 +11,7 @@ import {
   HttpStatus,
   NotFoundException,
   ParseUUIDPipe,
+  ValidationPipe,
 } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create.profile.dto';
 import { UpdateProfileDto } from './dto/update.profile.dto';
@@ -37,7 +38,7 @@ export class ProfilesController {
 
   // POST /profiles
   @Post()
-  create(@Body() createProfileDto: CreateProfileDto) {
+  create(@Body(new ValidationPipe()) createProfileDto: CreateProfileDto) {
     return this.profilesService.createProfile(createProfileDto);
   }
 
@@ -45,7 +46,7 @@ export class ProfilesController {
   @Put(':id')
   update(
     @Param('id', ParseUUIDPipe) id: UUID,
-    @Body() updateProfileDto: UpdateProfileDto,
+    @Body(new ValidationPipe()) updateProfileDto: UpdateProfileDto,
   ) {
     return this.profilesService.update(id, updateProfileDto);
   }
